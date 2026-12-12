@@ -114,7 +114,7 @@ def stock(request):
     if not sku:
         raise ValidationError({'sku': 'Indica el SKU.'})
     product = get_object_or_404(Product, codigo=sku, activo=True)
-    return Response({'sku': product.codigo, 'stock': product.stock})
+    return Response({'sku': product.codigo, 'nombre': product.nombre, 'stock': product.stock})
 
 
 @api_view(['POST'])

@@ -18,6 +18,9 @@
 <a href="{% url 'movimientos' %}" {% if '/movimientos/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-swap"/></svg>Movimientos</a>
 <a href="{% url 'reportes' %}" {% if '/reportes/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-chart"/></svg>Reportes</a>
 <a href="{% url 'react_inventory' %}"><svg class="icon"><use href="#i-box"/></svg>Inventario React</a>
+{% if user.rol == 'Administrador' or user.rol == 'Operador' %}
+<a href="{% url 'bodega_externa' %}" {% if request.resolver_match.url_name == 'bodega_externa' %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-swap"/></svg>Bodega externa</a>
+{% endif %}
 <p class="nav-label">ORGANIZACIÓN</p>
 <a href="{% url 'categorias' %}" {% if '/categorias/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-tag"/></svg>Categorías</a>
 <a href="{% url 'proveedores' %}" {% if '/proveedores/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-truck"/></svg>Proveedores</a>

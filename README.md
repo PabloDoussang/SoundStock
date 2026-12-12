@@ -65,9 +65,11 @@ El importador lee la copia y guarda los usuarios (con hashes), categorías, prov
 
 ## Integración v1
 
+Bodega externa está en [`/bodega-externa/`](http://127.0.0.1:8000/bodega-externa/). Escribe parte del código o del nombre, elige una sugerencia y pulsa **Consultar stock** para comparar las existencias de ambas bodegas. Las sugerencias incluyen tus productos activos. **Cargar catálogo** añade los productos disponibles de la bodega asociada. Tu inventario se administra desde **Inventario React**.
+
 Bodega ofrece a la Sucursal autenticada catálogo disponible, stock por SKU, registro de solicitud de reposición y consulta de sus propias solicitudes. Cada solicitud usa una referencia única por cuenta. Registrar una solicitud no descuenta stock hasta que se registra una salida.
 
-Para consumir la API del compañero, configura `PARTNER_BASE_URL`, `PARTNER_USERNAME` y `PARTNER_PASSWORD` en `.env` y reinicia Django. El cliente envía el JWT del compañero desde Django y usa tres servicios de Sucursal.
+Para consumir la API del compañero, configura `PARTNER_BASE_URL`, `PARTNER_USERNAME` y `PARTNER_PASSWORD` en `.env` y reinicia Django. En una integración entre bodegas, **Bodega externa** usa el catálogo, la consulta por SKU y el registro de solicitudes. La sección **Integraciones** de React usa los siguientes servicios de Sucursal.
 
 | Método | Ruta del proveedor Sucursal | Uso en React |
 |---|---|---|

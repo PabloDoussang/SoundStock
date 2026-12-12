@@ -7,13 +7,17 @@ Autentica la cuenta del grupo «Sucursal API» con `POST /api/v1/auth/login/` y 
 | Método | Ruta | Solicitud | Ejemplo de respuesta |
 |---|---|---|---|
 | GET | `/api/v1/productos/` | Sin cuerpo | `[{"sku":"MP-STR-012","nombre":"Set de cuerdas calibre 010","precio":0,"stock":64}]` |
-| GET | `/api/v1/productos/stock/?sku=MP-STR-012` | SKU obligatorio | `{"sku":"MP-STR-012","stock":64}` |
+| GET | `/api/v1/productos/stock/?sku=MP-STR-012` | SKU obligatorio | `{"sku":"MP-STR-012","nombre":"Set de cuerdas calibre 010","stock":64}` |
 | POST | `/api/v1/solicitudes-productos/` | `{"sku":"MP-STR-012","cantidad":10,"referencia":"SUC-01"}` | `{"id":1,"sku":"MP-STR-012","cantidad":10,"referencia":"SUC-01","estado":"registrada"}` |
 | GET | `/api/v1/solicitudes-productos/1/` | ID | JSON de la solicitud, disponible para su propietario |
 
 Una solicitud nueva devuelve 201. Repetir exactamente su referencia y datos devuelve 200; cambiar el contenido de una referencia usada devuelve 400. Los GET responden 200; un elemento inexistente o de otro cliente devuelve 404. Un acceso inválido devuelve 401, y un rol fuera de Sucursal API recibe 403.
 
 ## Bodega como cliente
+
+Si tu contraparte también es una bodega con el contrato anterior, usa **Bodega externa** en `/bodega-externa/`. Configura la URL y cuenta del compañero en `.env` y reinicia Django. Carga el catálogo, compara el stock por SKU y envía una solicitud con referencia única. La bodega receptora muestra esa referencia en **Últimas solicitudes recibidas**. Para una prueba local en un solo equipo, usa puertos Django diferentes y esquemas MySQL separados. Repite en ambos sentidos.
+
+Para una contraparte de tipo Sucursal, usa la sección **Integraciones** de React.
 
 El proyecto de Sucursal debe emitir `{"access":"..."}` mediante `POST /api/v1/auth/login/` con `username` y `password`. El cliente Django llama con JWT a las siguientes rutas:
 

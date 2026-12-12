@@ -27,7 +27,7 @@ class PartnerNotConfigured(APIException):
     default_detail = 'Configura la URL y las credenciales de Sucursal en el servidor.'
 
 
-def partner_request(method, route, payload=None):
+def partner_request(method, route, payload=None, *, allow_missing=False):
     url = settings.PARTNER_BASE_URL.rstrip('/')
     parsed = urlsplit(url)
     local = settings.DEBUG and parsed.scheme == 'http' and parsed.hostname in ('localhost', '127.0.0.1')
@@ -53,6 +53,11 @@ def partner_request(method, route, payload=None):
                 if reply.status_code == 401 else 'Sucursal denegó el permiso para este servicio.')
             error.status_code = reply.status_code
             raise error
+        if reply.status_code == 404 and allow_missing:
+            body = reply.json()
+            if isinstance(body, dict) and isinstance(body.get('detail'), str):
+                return None
+            raise PartnerUnavailable()
         if reply.status_code in (400, 404):
             raise ValidationError({'detail': 'Sucursal rechazó los datos. Comprueba la solicitud y el SKU de la salida.'})
         if reply.status_code not in (200, 201):
