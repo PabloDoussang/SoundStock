@@ -1,0 +1,9 @@
+{
+  "name": "soundstock-e4",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "build": "vite build", "dev": "vite" },
+  "dependencies": { "react": "19.2.7", "react-dom": "19.2.7" },
+  "devDependencies": { "vite": "^7.3.0" }
+}

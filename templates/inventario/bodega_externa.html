@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block titulo %}Bodega externa · SoundStock{% endblock %}
+{% block seccion %}Bodega externa{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Bodega externa</h1><p>Consulta existencias y envía solicitudes a la bodega asociada.</p></div>
+</div>
+
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+<section class="panel">
+  <h2>Catálogo de la otra bodega</h2>
+  <form method="get"><button name="accion" value="catalogo">Cargar catálogo</button></form>
+  {% if catalogo is not None %}
+    <div class="tabla"><table>
+      <thead><tr><th>SKU</th><th>Producto</th><th>Precio CLP</th><th>Stock remoto</th></tr></thead>
+      <tbody>
+        {% for producto in catalogo %}
+        <tr><td><a href="?accion=stock&amp;sku={{ producto.sku|urlencode }}#comparar-stock">{{ producto.sku }}</a></td><td>{{ producto.nombre }}</td><td>{{ producto.precio }}</td><td>{{ producto.stock }}</td></tr>
+        {% empty %}<tr><td colspan="4">La otra bodega no tiene productos disponibles.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endif %}
+</section>
+
+<section class="panel" id="comparar-stock">
+  <h2>Consultar stock por SKU</h2>
+  <p>Escribe parte del SKU o del nombre y elige un producto. Luego pulsa Consultar stock para comparar ambas bodegas.</p>
+  <form method="get" action="#comparar-stock">
+    {{ stock_form.as_p }}
+    <datalist id="sugerencias-sku">
+      {% for sku, nombre in sugerencias.items %}
+        <option value="{{ sku }}" label="{{ nombre }}"></option>
+      {% endfor %}
+    </datalist>
+    <button name="accion" value="stock">Consultar stock</button>
+  </form>
+  {% if sku_consultado %}
+  <div class="tabla">
+    <table>
+      <caption>Existencias del SKU {{ sku_consultado }}</caption>
+      <thead><tr><th scope="col">Bodega</th><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col">Stock</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Mi bodega</th><td>{{ sku_consultado }}</td>
+          {% if producto_local %}
+            <td>{{ producto_local.nombre }}</td><td>{{ producto_local.stock }} unidades</td>
+          {% else %}
+            <td>SKU no encontrado</td><td>—</td>
+          {% endif %}
+        </tr>
+        <tr>
+          <th scope="row">Bodega integrada</th><td>{{ sku_consultado }}</td>
+          {% if producto_remoto %}
+            <td>{{ producto_remoto.nombre }}</td><td>{{ producto_remoto.stock }} unidades</td>
+          {% elif stock_remoto_consultado %}
+            <td>SKU no encontrado</td><td>—</td>
+          {% else %}
+            <td>No se pudo consultar</td><td>—</td>
+          {% endif %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Enviar solicitud de productos</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ request_form.as_p }}
+    <button name="accion" value="solicitar">Enviar solicitud</button>
+  </form>
+  {% if confirmacion %}
+    <p role="status">Solicitud #{{ confirmacion.id }} · {{ confirmacion.referencia }} · {{ confirmacion.estado }}</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Últimas solicitudes recibidas en esta bodega</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>ID</th><th>Referencia</th><th>Usuario de integración</th><th>SKU</th><th>Cantidad</th></tr></thead>
+    <tbody>
+      {% for solicitud in recibidas %}
+      <tr><td>{{ solicitud.pk }}</td><td>{{ solicitud.reference }}</td><td>{{ solicitud.client.username }}</td><td>{{ solicitud.product.codigo }}</td><td>{{ solicitud.quantity }}</td></tr>
+      {% empty %}<tr><td colspan="5">Aún no hay solicitudes recibidas por la API.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}
