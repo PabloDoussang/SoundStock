@@ -1,125 +1,103 @@
-# SoundStock · Bodega Music Pro
+# SoundStock · Evaluación 4
 
-Prototipo funcional de bodega para **Unidad 1: Tecnologías del lado del servidor**. Usa Django, HTML dinámico, Bootstrap local y datos JSON, **sin conexión a base de datos**. Incluye inventario, ubicaciones, entradas, salidas, ajustes, historial, gráficas, CSV y roles.
+SoundStock v3.1 actualizado para E4 con Django REST Framework, React y MySQL. Conserva las aplicaciones usuarios, catalogo e inventario y sus migraciones. El panel Django conserva el catálogo, proveedores, categorías, sucursales, solicitudes, movimientos, reportes, ubicaciones y usuarios. El inventario React realiza el CRUD evaluado por JWT desde la misma dirección del backend.
 
-Hay una única versión y un único iniciador: **`iniciar.bat`**, puerto **8000**. La plantilla principal **`index.html` está en la carpeta raíz**.
-
-## Cómo abrir la página
-
-1. Instala Python 3.12 con el lanzador `py` y extrae el ZIP completo.
-2. Abre la carpeta **SoundStock**, donde están `index.html`, `manage.py` e `iniciar.bat`.
-3. Ejecuta **iniciar.bat**. La primera ejecución instala las dependencias y solicita crear una cuenta administradora. La contraseña no se muestra al escribir.
-4. Elige si deseas cargar los productos ficticios para probar el inventario.
-5. Abre [http://127.0.0.1:8000/ingresar/](http://127.0.0.1:8000/ingresar/) e ingresa con la cuenta creada.
-6. Cambia de sección mediante el menú: la navegación permanece en la misma pestaña.
-7. Mantén abierta la consola mientras usas la página. Para detenerla, presiona **Ctrl+C**; para volver, ejecuta nuevamente `iniciar.bat`.
-
-En el equipo original se conservó la cuenta **Pablo Doussang** con su contraseña configurada, así como los productos y movimientos existentes. Esos datos privados no se distribuyen en el ZIP ni en GitHub. Una instalación nueva solicita crear su propia cuenta. Se permiten espacios en los nombres de usuario.
-
-No abras `index.html` directamente: Django debe procesar esa plantilla. Accede por la dirección anterior.
-
-## Los datos sí se conservan
-
-Usuarios, hashes de contraseñas, permisos, productos y movimientos se guardan en **`runtime/bodega.json`**. Este archivo permite conservar cambios sin conectar a una base de datos, como exige U1.
-
-| Acción | Qué ocurre |
+| Acceso | Dirección local |
 |---|---|
-| Guardar un formulario válido | El servidor escribe los cambios en el JSON |
-| Refrescar o cambiar de sección | La página vuelve a consultar los datos guardados |
-| Cerrar sesión o cerrar el navegador | La cuenta y el inventario permanecen |
-| Detener el servidor o reiniciar el equipo | Los datos permanecen; ejecuta otra vez `iniciar.bat` |
-| Volver a iniciar el proyecto | Se reutiliza el JSON existente, sin reinicializarlo |
-| Abandonar un formulario sin guardar | El borrador no se conserva |
+| Inventario React E4 | http://127.0.0.1:8000/app/ |
+| Panel Django | http://127.0.0.1:8000/ |
+| Administración Django (habilitar con DJANGO_HABILITAR_ADMIN=1) | http://127.0.0.1:8000/admin/ |
+| API interna | http://127.0.0.1:8000/api/v0/products/ |
+| API para Sucursal | http://127.0.0.1:8000/api/v1/productos/ |
 
-Cerrar sesión invalida todas las sesiones abiertas de esa misma cuenta; conserva la cuenta y el inventario. Las sesiones firmadas vencen a las 8 horas. Las contraseñas se almacenan mediante hash; se cambian desde **Usuarios y roles**.
+## Arranque en otro equipo
 
-El servidor guarda las operaciones con un archivo temporal y reemplazo atómico: historial y stock se guardan juntos. Un error de validación no escribe cambios. El proyecto está diseñado para **una instancia local del servidor**; no ejecutes varios servidores simultáneamente sobre el mismo JSON.
+1. Instala Python 3.12 y MySQL 8.4 LTS o una versión compatible. Esta entrega se verificó con MySQL Community 9.1.0.
+2. Desde MySQL, con una cuenta administradora, crea un esquema y un usuario para SoundStock. Sustituye la contraseña de ejemplo y conserva el servidor en ejecución.
 
-El JSON de `warehouse/data/productos_demo.json` es solo un catálogo ficticio para la carga inicial opcional. Los cambios posteriores se guardan en `runtime/bodega.json`.
+   ```sql
+   CREATE DATABASE soundstock CHARACTER SET utf8mb4;
+   CREATE USER 'soundstock'@'localhost' IDENTIFIED BY 'clave_mysql_elegida_por_ti';
+   GRANT ALL PRIVILEGES ON soundstock.* TO 'soundstock'@'localhost';
+   ```
 
-## Actualizar sin perder datos
+3. Copia `.env.example` a `.env` y completa nombre, usuario, contraseña, host y puerto de MySQL. En Windows ejecuta `iniciar.bat`. Aplica migraciones y pide crear un administrador si la base aún carece de uno activo.
+4. Abre el inventario React en http://127.0.0.1:8000/app/ e ingresa con esa cuenta. El panel Django usa las mismas cuentas con su propia sesión.
+5. Si quieres datos de muestra, tras crear tu cuenta ejecuta `.venv\Scripts\python.exe manage.py seed_bodega` antes de crear productos.
 
-1. Detén el servidor con Ctrl+C.
-2. Respalda la carpeta `runtime` y el archivo `.local-secret` en una carpeta privada.
-3. Actualiza el código conservando ambos elementos.
-4. Ejecuta nuevamente `iniciar.bat`.
-
-Una carpeta nueva del proyecto es una instalación independiente. Para trasladar tus datos a otro equipo, copia también `runtime` y `.local-secret` de forma privada. El ZIP y GitHub contienen código y documentación, no cuentas ni datos operativos.
-
-La antigua base SQLite se conservó como respaldo privado en el equipo original; esta versión no la abre ni la modifica. Los cambios se realizan desde los formularios del sistema.
-
-## Si no abre o no puedes ingresar
-
-- **No se puede conectar:** inicia `iniciar.bat`, espera el mensaje del servidor y mantén la consola abierta.
-- **Usuario o contraseña incorrectos:** revisa espacios, mayúsculas y símbolos.
-- **Acceso restringido:** Consulta permite lectura; Operador administra productos y stock; Administrador gestiona además usuarios y archivo de productos.
-- **Puerto ocupado:** usa la instancia ya abierta o ciérrala antes de iniciar otra.
-- **Falta Python:** instala Python 3.12 y vuelve a ejecutar el iniciador.
-
-## Ejecución manual
-
-Desde la carpeta del proyecto:
+En el equipo original dejé MySQL 9.1.0 escuchando en el puerto 3308, con un directorio local independiente dentro de `runtime/mysql-e4`. El archivo `.env` local ya apunta a esa instancia. Al volver a encender el equipo puedes iniciarla con el ejecutable de Wamp instalado:
 
 ```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py preparar
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000 --noreload
+$mysqlData = (Resolve-Path 'runtime/mysql-e4').Path
+& 'C:/wamp64/bin/mysql/mysql9.1.0/bin/mysqld.exe' --no-defaults "--datadir=$mysqlData" --port=3308 --bind-address=127.0.0.1 --mysqlx=0 --console
 ```
 
-No se ejecuta `migrate`: `DATABASES = {}` y los datos se gestionan como listas y diccionarios JSON.
+Mantén esa consola abierta y ejecuta `iniciar.bat` en otra. Cada instalación necesita su propia cuenta y configuración. Conserva copias privadas de la base y `.env`.
 
-## Secciones
+### Traspaso de U1
 
-| Sección | Funciones |
-|---|---|
-| Resumen | Referencias activas, unidades, alertas y actividad de 14 días |
-| Inventario | Alta, edición, búsqueda, filtros, archivo, reactivación y CSV |
-| Operaciones de stock | Entrada, salida con destino y ajuste por conteo físico |
-| Movimientos | Fecha, usuario, motivo, destino, variación y saldos |
-| Reportes | Períodos, gráficas, categorías y exportaciones |
-| Ubicaciones | Agrupación física y búsqueda de productos |
-| Usuarios y roles | Cuentas, permisos, estado y contraseñas |
+Si tienes una copia de `runtime/bodega.json`, aplica las migraciones y ejecuta en la base vacía:
 
-Los productos comienzan con stock cero. Entrada y salida requieren un entero positivo; el ajuste indica la cantidad final contada. El motivo es obligatorio y las salidas requieren destino. Se impiden saldos negativos y envíos duplicados. Archivar requiere stock cero y conserva el historial. Los movimientos se corrigen con una nueva operación justificada.
-
-## Estructura
-
-```text
-index.html                    Plantilla principal, en la raíz
-iniciar.bat                   Único iniciador, puerto 8000
-config/settings.py            Configuración sin base de datos
-warehouse/views.py            Peticiones, listas, diccionarios y contextos
-warehouse/forms.py            Formularios y validaciones
-warehouse/store.py            Lectura y escritura persistente de JSON
-warehouse/middleware.py       Sesión y usuario sin consultas SQL
-warehouse/tests.py            Pruebas funcionales sin BD
-warehouse/test_persistence.py Prueba entre procesos independientes
-templates/                    Interfaces de todas las secciones
-static/                       CSS, Bootstrap y JavaScript locales
-docs/                         Diagramas, esquema y rúbrica
-runtime/bodega.json           Datos privados locales; no se distribuye
+```powershell
+.\.venv\Scripts\python.exe manage.py importar_u1 runtime/bodega.json
 ```
 
-## Verificar
+Ejecuta la importación antes de crear un administrador nuevo o cargar ejemplos. En este equipo se importaron 1 cuenta, 12 productos y 24 movimientos, incluidos IDs, hashes y fechas. Los precios antiguos quedaron en 0 CLP para que el usuario complete el valor real. La aplicación ahora guarda las ediciones en MySQL. El JSON anterior y el respaldo SQLite quedan como archivos privados de recuperación.
+
+### Traspaso de una base SQLite v3.1
+
+Si ya utilizaste v3.1 con SQLite, detén esa instancia y guarda una copia de su base. Tras aplicar las migraciones en un esquema MySQL vacío, ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py importar_v31 "C:\ruta\db-respaldo.sqlite3"
+```
+
+El importador lee la copia y guarda los usuarios (con hashes), categorías, proveedores, productos, sucursales, solicitudes, detalles y movimientos en una sola transacción. Se conservan sus IDs y relaciones. El primer acceso utiliza las cuentas importadas. Solo se puede importar en una base sin datos de la aplicación.
+
+## API interna y JWT
+
+- `POST /api/v0/auth/login/` recibe `username` y `password`; devuelve `access` y `refresh`.
+- `GET /api/v0/auth/me/` muestra ID, usuario y rol. `POST /api/v0/auth/refresh/` renueva el acceso y rota el refresh. `POST /api/v0/auth/logout/` registra el refresh en la lista de revocación.
+- `GET, POST /api/v0/products/` listan y crean. `GET, PUT, PATCH, DELETE /api/v0/products/{id}/` consultan, editan por completo, editan parcialmente y dan de baja. También se admite `/api/v0/productos/`, el nombre del PDF.
+- El encabezado es `Authorization: Bearer <access>`. Consulta lee. Operador crea y modifica. Administrador también puede eliminar. Sucursal API tiene acceso al catálogo y solicitudes de v1.
+- `sku` es único y se normaliza a mayúsculas. `precio` se expresa en CLP con hasta dos decimales. `stock` y `minimo` están entre 0 y 1.000.000. Los cambios de stock se registran en el historial con el usuario. DELETE devuelve 204 y retira el producto de la API. Si hay referencias que conservar, se archiva el registro y se deja el saldo en cero mediante un movimiento auditado. Un registro sin stock ni referencias se elimina físicamente.
+- React conserva los tokens en memoria. Al recargar se pide ingresar de nuevo. Dentro de la sesión intenta renovar el acceso vencido y solicita reingreso si el refresh ya no es válido. Muestra mensajes para formularios inválidos, permisos, recursos inexistentes y problemas de conexión.
+
+## Integración v1
+
+Bodega ofrece a la Sucursal autenticada catálogo disponible, stock por SKU, registro de solicitud de reposición y consulta de sus propias solicitudes. Cada solicitud usa una referencia única por cuenta. Registrar una solicitud no descuenta stock hasta que se registra una salida.
+
+Para consumir la API del compañero, configura `PARTNER_BASE_URL`, `PARTNER_USERNAME` y `PARTNER_PASSWORD` en `.env` y reinicia Django. El cliente envía el JWT del compañero desde Django y usa tres servicios de Sucursal.
+
+| Método | Ruta del proveedor Sucursal | Uso en React |
+|---|---|---|
+| GET | `/api/v1/solicitudes-reposicion/` | Cruza solicitudes con stock de Bodega y muestra las recibidas |
+| GET | `/api/v1/productos/stock-critico/` | Muestra faltantes de Sucursal junto con existencias de Bodega |
+| POST | `/api/v1/avisos-despacho/` | Envía una salida registrada y conserva el ID devuelto por Sucursal |
+
+El contrato, autenticación, ejemplos JSON y prueba de ida y vuelta están en [Integración de Sucursal](docs/INTEGRACION_E4.md). La contraparte que usamos para la verificación es una Sucursal de demostración con servidor, base MySQL y clave JWT separados. Para cerrar la evaluación con un compañero, sus rutas y respuestas deben coincidir con ese contrato o adaptarse de común acuerdo.
+
+## Código y comprobaciones
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py test warehouse
+.\.venv\Scripts\python.exe manage.py test --noinput
 ```
 
-**31 pruebas aprobadas.** Las pruebas usan archivos temporales, prohíben el acceso a base de datos y comprueban permisos, operaciones, validaciones, renderizado y persistencia entre procesos. No modifican tus datos locales. Consulta [la revisión](docs/REVISION_RUBRICA.md) para los resultados.
+La suite completa pasó 70 pruebas sobre MySQL. Se verificaron 22 operaciones adicionales por HTTP entre dos servidores. La cuenta MySQL necesita acceso al esquema separado `test_soundstock` para la suite. En el ejemplo anterior, ejecuta `GRANT ALL PRIVILEGES ON test_soundstock.* TO 'soundstock'@'localhost';` con tu cuenta administradora MySQL. El ZIP ya contiene React compilado. Para recompilar el código de `frontend/`, usa Node 22.12 o superior y pnpm 11:
 
-## Documentación
+```powershell
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend run build
+Move-Item -LiteralPath static/react/index.html -Destination templates/react/index.html -Force
+```
 
-- [Matriz de los diez indicadores](docs/RUBRICA.md)
-- [Auditoría final para nivel Excelente](docs/AUDITORIA_FINAL.md)
-- [Revisión y evidencias](docs/REVISION_RUBRICA.md)
-- [Diagramas de flujo](docs/DIAGRAMAS.md)
-- [Esquema de datos](docs/MODELO_DATOS.md)
-- [Instrucciones de GitHub](docs/GITHUB.md)
-- [Fuentes, decisiones y apoyo de IA](docs/FUENTES_Y_DECISIONES.md)
+El backend y React comparten origen al iniciar Django. Vite incluye un proxy de desarrollo hacia Django. No se necesita abrir CORS.
 
-![Flujo general](docs/flujo-general.png)
+- [Resumen de cambios E4](docs/CAMBIOS_E4.md)
+- [Matriz de rúbrica E4](docs/RUBRICA_E4.md)
+- [Excel de endpoints y pruebas](docs/SoundStock-E4-API.xlsx)
+- [Repositorio SoundStock](https://github.com/PabloDoussang/SoundStock/tree/e4-mysql)
+- Documentación técnica de [Django con MySQL](https://docs.djangoproject.com/en/5.2/ref/databases/#mysql-notes), [DRF ViewSets](https://www.django-rest-framework.org/api-guide/viewsets/) y [Simple JWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/getting_started.html).
 
-Repositorio: [PabloDoussang/SoundStock](https://github.com/PabloDoussang/SoundStock). Código publicado y verificado en la rama main, con index.html en la raíz. GitHub almacena código; para abrir esta aplicación ejecuta el servidor Django. No se incluyen tienda, pagos, GPS ni API REST/JWT.
+La evaluación actual es E4. Los archivos que se indican arriba describen la versión con MySQL y React.

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block seccion %}Ubicaciones{% endblock %}{% block contenido %}<div class="encabezado"><div><p class="etiqueta">ORGANIZACIÓN FÍSICA</p><h1>Ubicaciones<span class="title-dot">.</span></h1><p>Encuentra tus productos y revisa las existencias de cada ubicación.</p></div></div>
+<section class="panel table-panel"><form method="get" class="filtros"><input name="q" type="search" aria-label="Buscar ubicación o producto" placeholder="Buscar ubicación o producto…" value="{{ request.GET.q }}"><button>Buscar</button><a href="{% url 'ubicaciones' %}">Limpiar</a></form>
+<div class="tabla"><table><thead><tr><th>Ubicación</th><th>Productos</th><th>Unidades</th></tr></thead><tbody>
+{% for lugar in pagina %}<tr><td>{{ lugar.ubicacion }}</td><td>{{ lugar.productos }}</td><td>{{ lugar.unidades }}</td></tr>{% empty %}<tr><td colspan="3">No hay ubicaciones.</td></tr>{% endfor %}</tbody></table></div>
+{% include 'paginacion.html' %}</section>{% endblock %}

@@ -1,0 +1,314 @@
+[
+  {
+    "caso": "P01 login",
+    "metodo": "POST",
+    "ruta": "/api/v0/auth/login/",
+    "http": 200,
+    "respuesta": {
+      "refresh": "<omitido>",
+      "access": "<omitido>"
+    }
+  },
+  {
+    "caso": "P02 sin token",
+    "metodo": "GET",
+    "ruta": "/api/v0/products/",
+    "http": 401,
+    "respuesta": {
+      "detail": "Las credenciales de autenticación no se proveyeron."
+    }
+  },
+  {
+    "caso": "P04 listado",
+    "metodo": "GET",
+    "ruta": "/api/v0/products/",
+    "http": 200,
+    "respuesta": [
+      {
+        "id": 3,
+        "sku": "MP-BAS-003",
+        "nombre": "Bajo eléctrico Jazz Bass",
+        "precio": 0.0,
+        "stock": 4,
+        "categoria": "Cuerdas",
+        "ubicacion": "A-02-01",
+        "minimo": 5,
+        "proveedor": null
+      },
+      {
+        "id": 5,
+        "sku": "MP-DRM-005",
+        "nombre": "Batería electrónica Nitro",
+        "precio": 0.0,
+        "stock": 3,
+        "categoria": "Percusión",
+        "ubicacion": "B-01-01",
+        "minimo": 4,
+        "proveedor": null
+      }
+    ],
+    "total_resultados": 12
+  },
+  {
+    "caso": "P05 inexistente",
+    "metodo": "GET",
+    "ruta": "/api/v0/products/999999/",
+    "http": 404,
+    "respuesta": {
+      "detail": "No Producto matches the given query."
+    }
+  },
+  {
+    "caso": "P06 creación",
+    "metodo": "POST",
+    "ruta": "/api/v0/products/",
+    "http": 201,
+    "respuesta": {
+      "id": 13,
+      "sku": "E4-CE2FB3FE",
+      "nombre": "Guitarra de prueba E4",
+      "precio": 50000.0,
+      "stock": 20,
+      "categoria": "Accesorios",
+      "ubicacion": "Por asignar",
+      "minimo": 0,
+      "proveedor": null
+    }
+  },
+  {
+    "caso": "Detalle",
+    "metodo": "GET",
+    "ruta": "/api/v0/products/13/",
+    "http": 200,
+    "respuesta": {
+      "id": 13,
+      "sku": "E4-CE2FB3FE",
+      "nombre": "Guitarra de prueba E4",
+      "precio": 50000.0,
+      "stock": 20,
+      "categoria": "Accesorios",
+      "ubicacion": "Por asignar",
+      "minimo": 0,
+      "proveedor": null
+    }
+  },
+  {
+    "caso": "P07 datos inválidos",
+    "metodo": "POST",
+    "ruta": "/api/v0/products/",
+    "http": 400,
+    "respuesta": {
+      "sku": [
+        "Ya existe un producto con este SKU."
+      ],
+      "precio": [
+        "Asegúrese de que este valor es mayor o igual a 0."
+      ]
+    }
+  },
+  {
+    "caso": "P08 PUT",
+    "metodo": "PUT",
+    "ruta": "/api/v0/products/13/",
+    "http": 200,
+    "respuesta": {
+      "id": 13,
+      "sku": "E4-CE2FB3FE",
+      "nombre": "Guitarra actualizada",
+      "precio": 50000.0,
+      "stock": 18,
+      "categoria": "Accesorios",
+      "ubicacion": "Por asignar",
+      "minimo": 0,
+      "proveedor": null
+    }
+  },
+  {
+    "caso": "P09 PATCH",
+    "metodo": "PATCH",
+    "ruta": "/api/v0/products/13/",
+    "http": 200,
+    "respuesta": {
+      "id": 13,
+      "sku": "E4-CE2FB3FE",
+      "nombre": "Guitarra actualizada",
+      "precio": 50000.0,
+      "stock": 12,
+      "categoria": "Accesorios",
+      "ubicacion": "Por asignar",
+      "minimo": 0,
+      "proveedor": null
+    }
+  },
+  {
+    "caso": "Consulta login",
+    "metodo": "POST",
+    "ruta": "/api/v0/auth/login/",
+    "http": 200,
+    "respuesta": {
+      "refresh": "<omitido>",
+      "access": "<omitido>"
+    }
+  },
+  {
+    "caso": "P11 rol Consulta",
+    "metodo": "DELETE",
+    "ruta": "/api/v0/products/13/",
+    "http": 403,
+    "respuesta": {
+      "detail": "Usted no tiene permiso para realizar esta acción."
+    }
+  },
+  {
+    "caso": "P10 DELETE",
+    "metodo": "DELETE",
+    "ruta": "/api/v0/products/13/",
+    "http": 204,
+    "respuesta": null
+  },
+  {
+    "caso": "Baja verificada",
+    "metodo": "GET",
+    "ruta": "/api/v0/products/13/",
+    "http": 404,
+    "respuesta": {
+      "detail": "No Producto matches the given query."
+    }
+  },
+  {
+    "caso": "Sucursal login",
+    "metodo": "POST",
+    "ruta": "/api/v1/auth/login/",
+    "http": 200,
+    "respuesta": {
+      "refresh": "<omitido>",
+      "access": "<omitido>"
+    }
+  },
+  {
+    "caso": "V1 catálogo",
+    "metodo": "GET",
+    "ruta": "/api/v1/productos/",
+    "http": 200,
+    "respuesta": [
+      {
+        "sku": "MP-AUD-008",
+        "nombre": "Interfaz de audio 2i2",
+        "precio": 0.0,
+        "stock": 6
+      },
+      {
+        "sku": "MP-BAS-003",
+        "nombre": "Bajo eléctrico Jazz Bass",
+        "precio": 0.0,
+        "stock": 4
+      }
+    ],
+    "total_resultados": 11
+  },
+  {
+    "caso": "V1 stock",
+    "metodo": "GET",
+    "ruta": "/api/v1/productos/stock/?sku=MP-STR-012",
+    "http": 200,
+    "respuesta": {
+      "sku": "MP-STR-012",
+      "stock": 64
+    }
+  },
+  {
+    "caso": "V1 solicitud",
+    "metodo": "POST",
+    "ruta": "/api/v1/solicitudes-productos/",
+    "http": 201,
+    "respuesta": {
+      "id": 1,
+      "sku": "MP-STR-012",
+      "referencia": "DEMO-ce2fb3fe",
+      "cantidad": 10,
+      "estado": "registrada"
+    }
+  },
+  {
+    "caso": "V1 API interna bloqueada para Sucursal",
+    "metodo": "GET",
+    "ruta": "/api/v0/products/",
+    "http": 403,
+    "respuesta": {
+      "detail": "Usted no tiene permiso para realizar esta acción."
+    }
+  },
+  {
+    "caso": "V1 consumido reposiciones",
+    "metodo": "GET",
+    "ruta": "/api/v0/integracion/reposiciones/",
+    "http": 200,
+    "respuesta": {
+      "solicitudes_sucursal": [
+        {
+          "id": 1,
+          "sku": "MP-GTR-001",
+          "cantidad": 4,
+          "stock_bodega": 28
+        },
+        {
+          "id": 2,
+          "sku": "MP-STR-012",
+          "cantidad": 10,
+          "stock_bodega": 64
+        }
+      ],
+      "recibidas_en_bodega": [
+        {
+          "id": 1,
+          "sku": "MP-STR-012",
+          "cantidad": 10,
+          "referencia": "DEMO-ce2fb3fe"
+        }
+      ]
+    }
+  },
+  {
+    "caso": "V1 consumido stock crítico",
+    "metodo": "GET",
+    "ruta": "/api/v0/integracion/stock-critico/",
+    "http": 200,
+    "respuesta": [
+      {
+        "sku": "MP-GTR-001",
+        "stock": 1,
+        "minimo": 4,
+        "stock_bodega": 28
+      },
+      {
+        "sku": "MP-STR-012",
+        "stock": 2,
+        "minimo": 8,
+        "stock_bodega": 64
+      }
+    ],
+    "total_resultados": 2
+  },
+  {
+    "caso": "V1 consumido aviso",
+    "metodo": "POST",
+    "ruta": "/api/v0/integracion/despachos/",
+    "http": 201,
+    "respuesta": {
+      "id": 1,
+      "referencia": "SOUNDSTOCK-MOV-24",
+      "estado": "registrado"
+    }
+  },
+  {
+    "caso": "V1 aviso idempotente",
+    "metodo": "POST",
+    "ruta": "/api/v0/integracion/despachos/",
+    "http": 200,
+    "respuesta": {
+      "id": 1,
+      "referencia": "SOUNDSTOCK-MOV-24",
+      "estado": "registrado"
+    }
+  }
+]

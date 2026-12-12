@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191d35"><title>{% block titulo %}SoundStock · Music Pro{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'sitio.css' %}"><script src="{% static 'ui.js' %}" defer></script><script src="{% static 'graficos.js' %}" defer></script></head>
+<body class="{% if user.is_authenticated %}authenticated{% else %}guest{% endif %}">
+{% include 'includes/iconos.html' %}<a class="skip-link" href="#contenido">Saltar al contenido</a>
+{% if user.is_authenticated %}
+<button class="sidebar-overlay" type="button" aria-label="Cerrar menú" tabindex="-1"></button>
+<aside class="sidebar" id="menu-lateral" aria-label="Menú de SoundStock">
+<a class="marca" href="{% url 'inicio' %}"><span class="brand-symbol"><svg class="icon"><use href="#i-box"/></svg></span><span>SoundStock<small>MUSIC PRO</small></span></a>
+<button class="icon-button cerrar-menu" type="button" aria-label="Cerrar menú"><svg class="icon"><use href="#i-close"/></svg></button>
+<div class="workspace"><span class="workspace-icon"><svg class="icon"><use href="#i-building"/></svg></span><span>Bodega central<small>Gestión de inventario</small></span><span class="workspace-dot"></span></div>
+<nav class="main-nav" aria-label="Principal">
+<p class="nav-label">ESPACIO DE TRABAJO</p>
+<a href="{% url 'inicio' %}" {% if request.resolver_match.url_name == 'inicio' %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-grid"/></svg>Panel de control</a>
+<a href="{% url 'productos' %}" {% if '/productos/' in request.path and '/categorias/' not in request.path and '/proveedores/' not in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-box"/></svg>Productos</a>
+<a href="{% url 'solicitudes' %}" {% if '/solicitudes/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-list"/></svg>Solicitudes</a>
+<a href="{% url 'movimientos' %}" {% if '/movimientos/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-swap"/></svg>Movimientos</a>
+<a href="{% url 'reportes' %}" {% if '/reportes/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-chart"/></svg>Reportes</a>
+<a href="{% url 'react_inventory' %}"><svg class="icon"><use href="#i-box"/></svg>Inventario React</a>
+<p class="nav-label">ORGANIZACIÓN</p>
+<a href="{% url 'categorias' %}" {% if '/categorias/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-tag"/></svg>Categorías</a>
+<a href="{% url 'proveedores' %}" {% if '/proveedores/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-truck"/></svg>Proveedores</a>
+<a href="{% url 'sucursales' %}" {% if '/sucursales/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-building"/></svg>Sucursales</a>
+<a href="{% url 'ubicaciones' %}" {% if '/ubicaciones/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-pin"/></svg>Ubicaciones</a>
+{% if user.rol == 'Administrador' %}<p class="nav-label">ADMINISTRACIÓN</p><a href="{% url 'usuarios' %}" {% if '/usuarios/' in request.path %}class="active" aria-current="page"{% endif %}><svg class="icon"><use href="#i-users"/></svg>Usuarios</a>{% endif %}
+</nav>
+<div class="sidebar-note"><span class="note-orbit"></span><strong>Planifica la reposición.</strong><p>Consulta el stock y atiende lo que tu bodega necesita.</p><a href="{% url 'reportes' %}">Explorar reportes <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+<div class="sidebar-account"><span class="avatar">{{ user.username|slice:':1'|upper }}</span><span class="account-name">{{ user.username }}<small>{{ user.rol }}</small></span>
+<form action="{% url 'logout' %}" method="post" target="_self" data-session-form>{% csrf_token %}<button type="submit" formtarget="_self" class="logout-button" title="Cerrar sesión" aria-label="Salir"><svg class="icon"><use href="#i-exit"/></svg></button></form></div>
+</aside>
+{% endif %}
+<div class="app-shell">
+{% if user.is_authenticated %}<header class="topbar"><div class="topbar-left"><button class="icon-button abrir-menu" type="button" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button><span class="breadcrumb">Bodega <span>/</span> <strong>{% block seccion %}Administración{% endblock %}</strong></span></div>
+<div class="topbar-right"><form class="global-search" action="{% url 'productos' %}" method="get" role="search"><svg class="icon"><use href="#i-search"/></svg><input type="search" name="q" placeholder="Buscar un producto…" aria-label="Buscar un producto"><button type="submit" class="sr-only">Buscar</button></form><span class="today"><svg class="icon"><use href="#i-calendar"/></svg>{% now 'd M Y' %}</span><span class="avatar avatar-light" title="{{ user.username }}">{{ user.username|slice:':1'|upper }}</span></div></header>{% endif %}
+<main id="contenido" class="main-content">
+{% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="mensaje {{ message.tags }}"><svg class="icon"><use href="{% if message.tags == 'error' %}#i-alert{% else %}#i-check{% endif %}"/></svg><span>{{ message }}</span><button type="button" data-dismiss-message aria-label="Cerrar aviso">×</button></div>{% endfor %}</div>{% endif %}
+{% block contenido %}{% endblock %}</main>
+{% if user.is_authenticated %}<footer class="app-footer"><span>SoundStock <span class="footer-dot">·</span> Music Pro</span><span>Tu inventario, organizado.</span></footer>{% endif %}</div>
+{% block scripts %}{% endblock %}</body></html>

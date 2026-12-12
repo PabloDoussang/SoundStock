@@ -12,3 +12,6 @@ staticfiles/
 runtime/
 work/
 outputs/
+frontend/node_modules/
+
+*.inspect.ndjson
