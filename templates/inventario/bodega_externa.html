@@ -16,7 +16,7 @@
       <thead><tr><th>SKU</th><th>Producto</th><th>Precio CLP</th><th>Stock remoto</th></tr></thead>
       <tbody>
         {% for producto in catalogo %}
-        <tr><td><a href="?accion=stock&amp;sku={{ producto.sku|urlencode }}#comparar-stock">{{ producto.sku }}</a></td><td>{{ producto.nombre }}</td><td>{{ producto.precio }}</td><td>{{ producto.stock }}</td></tr>
+        <tr><td><a href="?accion=stock&amp;sku={{ producto.sku|urlencode }}#comparar-stock">{{ producto.sku }}</a></td><td>{{ producto.nombre }}</td><td>{{ producto.precio|default_if_none:"—" }}</td><td>{{ producto.stock }}</td></tr>
         {% empty %}<tr><td colspan="4">La otra bodega no tiene productos disponibles.</td></tr>{% endfor %}
       </tbody>
     </table></div>

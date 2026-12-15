@@ -135,14 +135,16 @@ class Evaluation4Tests(APITestCase):
         for code in (401, 403):
             request.return_value = Mock(status_code=code)
             self.assertEqual(self.client.get(endpoint).status_code, code)
-        self.assertEqual(request.call_args.kwargs['headers'], {'Authorization': 'Bearer upstream-demo-token'})
+        self.assertEqual(request.call_args.kwargs['headers']['Authorization'], 'Bearer upstream-demo-token')
+        self.assertEqual(login.call_count, 3)  # 401 doble invalida ambos tokens; 403 deja el tercero en caché.
         request.return_value = Mock(status_code=200)
         request.return_value.json.return_value = {'unexpected': []}
         self.assertEqual(self.client.get(endpoint).status_code, 502)
+        self.assertEqual(login.call_count, 3)  # La última consulta utilizó el token en caché.
 
     def test_template_pages_use_mysql_inventory(self):
         self.client.force_login(self.admin)
-        for path in ('/', '/app/', '/productos/', '/reportes/', '/productos/proveedores/', '/solicitudes/', '/sucursales/', '/movimientos/', '/ubicaciones/', '/usuarios/'):
+        for path in ('/', '/app/', '/bodega-externa/', '/productos/', '/reportes/', '/productos/proveedores/', '/solicitudes/', '/sucursales/', '/movimientos/', '/ubicaciones/', '/usuarios/'):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
