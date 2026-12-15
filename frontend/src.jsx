@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import './style.css';
 
 const base = '/api/v0/';
+const externalWarehouseUrl = import.meta.env.DEV ? 'http://127.0.0.1:8000/bodega-externa/' : '/bodega-externa/';
 const categories = ['Cuerdas', 'Percusión', 'Teclados', 'Audio', 'DJ', 'Accesorios'];
 const blank = {sku: '', nombre: '', precio: 0, stock: 0, categoria: '', ubicacion: 'Por asignar', minimo: 5};
 let access = '';
@@ -200,7 +201,8 @@ function App() {
         <div className="heading"><h1>{tab === 'inventory' ? 'Inventario de bodega' : 'Integraciones'}</h1><a href="/">Abrir panel de bodega</a></div>
         <nav className="toolbar" aria-label="Secciones">
           <button aria-pressed={tab === 'inventory'} onClick={() => {setError(''); setTab('inventory');}}>Inventario</button>
-          <button aria-pressed={tab === 'integration'} onClick={() => {setError(''); setTab('integration');}}>Integraciones</button>
+          {canWrite && <a href={externalWarehouseUrl}>Bodega externa</a>}
+          <button aria-pressed={tab === 'integration'} onClick={() => {setError(''); setTab('integration');}}>Servicios de Sucursal</button>
         </nav>
         {tab === 'integration' ? <Integration canWrite={canWrite} onError={showError}/> : <div className="layout">
           <section className="panel inventory">

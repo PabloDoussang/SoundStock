@@ -18,8 +18,8 @@ Se verificó en Chrome que la actividad Evaluación 4 del AAI contiene el PDF y 
 
 La IA se utilizó para contrastar los archivos, implementar el traspaso a MySQL, preparar las rutas, serializers, permisos, interfaz y pruebas, y documentar decisiones. El estudiante puede defender el flujo siguiendo el README, la evidencia HTTP y el contrato de integración.
 
-El flujo técnico bidireccional se probó mediante una Sucursal de demostración. La validación contra su proyecto y la defensa individual necesitan su URL, contrato, cuenta de integración y participación.
+La prueba inicial usó una Sucursal de demostración. La actualización integra SoundStock con el proyecto MusicPro adjunto en ambos sentidos mediante tres rutas comunes, dos esquemas MySQL, JWT y solicitudes por SKU y referencia. Cada proyecto se distribuye con su propio código y configuración. La defensa usa las cuentas y direcciones del entorno de presentación.
 
-Los resultados están en [evidencia HTTP](EVIDENCIA_HTTP_E4.json) y [Excel de APIs](SoundStock-E4-API.xlsx).
+Los resultados están en la [evidencia HTTP original](EVIDENCIA_HTTP_E4.json), la [prueba con MusicPro](EVIDENCIA_MUSICPRO_E4.json) y el [Excel actualizado](SoundStock-E4-MusicPro.xlsx).
 
 En Chrome se abrió la versión React final, se comprobó el ingreso con la cuenta migrada y se consultó el detalle de un producto. La sección Integraciones mostró solicitudes de Sucursal demo con el saldo de Bodega y la solicitud recibida por Bodega.

@@ -1,8 +1,10 @@
 """Cliente de Sucursal. El destino y las credenciales los configura el operador del servidor."""
+from hashlib import sha256
 from urllib.parse import urlsplit
 
 import requests
 from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
@@ -27,6 +29,15 @@ class PartnerNotConfigured(APIException):
     default_detail = 'Configura la URL y las credenciales de Sucursal en el servidor.'
 
 
+def _auth_error(status_code):
+    error = APIException(
+        'La bodega remota rechazó la autenticación.' if status_code == 401
+        else 'La bodega remota denegó el permiso para este servicio.'
+    )
+    error.status_code = status_code
+    return error
+
+
 def partner_request(method, route, payload=None, *, allow_missing=False):
     url = settings.PARTNER_BASE_URL.rstrip('/')
     parsed = urlsplit(url)
@@ -35,31 +46,45 @@ def partner_request(method, route, payload=None, *, allow_missing=False):
             or (parsed.scheme != 'https' and not local)
             or not settings.PARTNER_USERNAME or not settings.PARTNER_PASSWORD):
         raise PartnerNotConfigured()
+    identity = f"{url}\0{settings.PARTNER_USERNAME}\0{settings.PARTNER_PASSWORD}"
+    cache_key = "partner-access:" + sha256(identity.encode()).hexdigest()
     try:
-        login = requests.post(url + '/api/v1/auth/login/',
-            json={'username': settings.PARTNER_USERNAME, 'password': settings.PARTNER_PASSWORD},
-            timeout=5, allow_redirects=False)
-        if login.status_code not in (200, 401, 403):
-            raise PartnerUnavailable()
-        reply = login
-        if login.ok:
-            access = login.json()['access']
-            if not isinstance(access, str) or not access:
-                raise PartnerUnavailable()
-            reply = requests.request(method, url + '/api/v1/' + route, json=payload,
-                headers={'Authorization': f'Bearer {access}'}, timeout=5, allow_redirects=False)
-        if reply.status_code in (401, 403):
-            error = APIException('Sucursal rechazó la autenticación. Revisa la cuenta de integración.'
-                if reply.status_code == 401 else 'Sucursal denegó el permiso para este servicio.')
-            error.status_code = reply.status_code
-            raise error
+        access = cache.get(cache_key)
+        for attempt in range(2):
+            if not access:
+                login = requests.post(
+                    f'{url}/api/v1/auth/login/',
+                    json={'username': settings.PARTNER_USERNAME, 'password': settings.PARTNER_PASSWORD},
+                    timeout=5, allow_redirects=False,
+                )
+                if login.status_code in (401, 403):
+                    raise _auth_error(login.status_code)
+                if login.status_code != 200:
+                    raise PartnerUnavailable()
+                access = login.json()['access']
+                if not isinstance(access, str) or not access:
+                    raise PartnerUnavailable()
+                cache.set(cache_key, access, timeout=240)
+            reply = requests.request(
+                method, url + '/api/v1/' + route, json=payload,
+                headers={'Authorization': f'Bearer {access}', 'Accept': 'application/json'},
+                timeout=5, allow_redirects=False,
+            )
+            if reply.status_code != 401:
+                break
+            cache.delete(cache_key)
+            if attempt == 1:
+                raise _auth_error(401)
+            access = None
+        if reply.status_code == 403:
+            raise _auth_error(403)
         if reply.status_code == 404 and allow_missing:
             body = reply.json()
             if isinstance(body, dict) and isinstance(body.get('detail'), str):
                 return None
             raise PartnerUnavailable()
         if reply.status_code in (400, 404):
-            raise ValidationError({'detail': 'Sucursal rechazó los datos. Comprueba la solicitud y el SKU de la salida.'})
+            raise ValidationError({'detail': 'La bodega remota rechazó los datos. Comprueba el SKU y la solicitud.'})
         if reply.status_code not in (200, 201):
             raise PartnerUnavailable()
         return reply.json()

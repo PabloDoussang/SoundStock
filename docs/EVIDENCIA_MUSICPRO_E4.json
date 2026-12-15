@@ -1,0 +1,224 @@
+{
+  "entorno": "Dos proyectos independientes, dos esquemas MySQL 9.1, datos de prueba",
+  "reintentos": "Sólo una solicitud por referencia en cada base; ambos stocks se conservaron",
+  "resultados": [
+    {
+      "flujo": "SoundStock a MusicPro",
+      "vista": "/bodega-externa/",
+      "sku": "MP-E4-001",
+      "nombre_remoto": "Guitarra MusicPro de prueba",
+      "stock_remoto": 14,
+      "referencia": "E4-A-B-001",
+      "cantidad": 2,
+      "verificado": "Catálogo, comparación e ingreso de solicitud por Django"
+    },
+    {
+      "flujo": "MusicPro a SoundStock",
+      "vista": "/bodega-externa/",
+      "sku": "MP-E4-001",
+      "nombre_remoto": "Guitarra SoundStock de prueba",
+      "stock_remoto": 8,
+      "referencia": "E4-B-A-001",
+      "cantidad": 2,
+      "verificado": "Catálogo, comparación e ingreso de solicitud por Django"
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=MP-E4-001",
+      "http": 401,
+      "respuesta": {
+        "detail": "Las credenciales de autenticación no se proveyeron."
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=MP-E4-001",
+      "http": 403,
+      "respuesta": {
+        "detail": "Esta API requiere una cuenta del sistema Sucursal."
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=MP-E4-001",
+      "http": 200,
+      "respuesta": {
+        "sku": "MP-E4-001",
+        "nombre": "Guitarra SoundStock de prueba",
+        "stock": 8
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=NO-EXISTE",
+      "http": 404,
+      "respuesta": {
+        "detail": "No Producto matches the given query."
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/",
+      "http": 200,
+      "respuesta": [
+        {
+          "sku": "MP-E4-001",
+          "nombre": "Guitarra SoundStock de prueba",
+          "precio": 1000.0,
+          "stock": 8
+        }
+      ]
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 400,
+      "respuesta": {
+        "cantidad": [
+          "Asegúrese de que este valor es mayor o igual a 1."
+        ]
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 201,
+      "respuesta": {
+        "id": 2,
+        "sku": "MP-E4-001",
+        "referencia": "E4-HTTP-B-A",
+        "cantidad": 2,
+        "estado": "registrada"
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 200,
+      "respuesta": {
+        "id": 2,
+        "sku": "MP-E4-001",
+        "referencia": "E4-HTTP-B-A",
+        "cantidad": 2,
+        "estado": "registrada"
+      }
+    },
+    {
+      "servidor": "SoundStock",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 400,
+      "respuesta": {
+        "referencia": "La referencia ya está asociada a otra solicitud."
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=MP-E4-001",
+      "http": 401,
+      "respuesta": {
+        "detail": "Las credenciales de autenticación no se proveyeron."
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=MP-E4-001",
+      "http": 403,
+      "respuesta": {
+        "detail": "No tienes permiso para consultar existencias."
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=MP-E4-001",
+      "http": 200,
+      "respuesta": {
+        "sku": "MP-E4-001",
+        "nombre": "Guitarra MusicPro de prueba",
+        "stock": 14
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/stock/?sku=NO-EXISTE",
+      "http": 404,
+      "respuesta": {
+        "detail": "No Producto matches the given query."
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "GET",
+      "ruta": "/api/v1/productos/",
+      "http": 200,
+      "respuesta": [
+        {
+          "sku": "MP-E4-001",
+          "nombre": "Guitarra MusicPro de prueba",
+          "stock": 14,
+          "precio": 1500.0
+        }
+      ]
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 400,
+      "respuesta": {
+        "cantidad": [
+          "Asegúrese de que este valor es mayor o igual a 1."
+        ]
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 201,
+      "respuesta": {
+        "id": 2,
+        "sku": "MP-E4-001",
+        "referencia": "E4-HTTP-A-B",
+        "cantidad": 2,
+        "estado": "pendiente"
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 200,
+      "respuesta": {
+        "id": 2,
+        "sku": "MP-E4-001",
+        "referencia": "E4-HTTP-A-B",
+        "cantidad": 2,
+        "estado": "pendiente"
+      }
+    },
+    {
+      "servidor": "MusicPro",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes-productos/",
+      "http": 400,
+      "respuesta": {
+        "detail": [
+          "La referencia ya está asociada a otros datos."
+        ]
+      }
+    }
+  ]
+}

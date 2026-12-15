@@ -7,7 +7,7 @@ Autentica la cuenta del grupo «Sucursal API» con `POST /api/v1/auth/login/` y 
 | Método | Ruta | Solicitud | Ejemplo de respuesta |
 |---|---|---|---|
 | GET | `/api/v1/productos/` | Sin cuerpo | `[{"sku":"MP-STR-012","nombre":"Set de cuerdas calibre 010","precio":0,"stock":64}]` |
-| GET | `/api/v1/productos/stock/?sku=MP-STR-012` | SKU obligatorio | `{"sku":"MP-STR-012","stock":64}` |
+| GET | `/api/v1/productos/stock/?sku=MP-STR-012` | SKU obligatorio | `{"sku":"MP-STR-012","nombre":"Set de cuerdas calibre 010","stock":64}` |
 | POST | `/api/v1/solicitudes-productos/` | `{"sku":"MP-STR-012","cantidad":10,"referencia":"SUC-01"}` | `{"id":1,"sku":"MP-STR-012","cantidad":10,"referencia":"SUC-01","estado":"registrada"}` |
 | GET | `/api/v1/solicitudes-productos/1/` | ID | JSON de la solicitud, disponible para su propietario |
 
@@ -31,7 +31,7 @@ En el POST la sucursal debe tratar la referencia como clave idempotente y devolv
 2. Agrega a `.env` una `DEMO_JWT_KEY` aleatoria de al menos 32 caracteres, `PARTNER_BASE_URL=http://127.0.0.1:8001`, un `PARTNER_USERNAME` para Bodega y una `PARTNER_PASSWORD` elegida para esa cuenta de demostración.
 3. Ejecuta `.venv\Scripts\python.exe manage.py migrate --settings=integracion_demo.settings` y luego `.venv\Scripts\python.exe manage.py preparar_sucursal_demo --settings=integracion_demo.settings`.
 4. Ejecuta `.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001 --settings=integracion_demo.settings --noreload` en otra consola.
-5. Ingresa en React con tu administrador y abre Integraciones. Consulta reposiciones y stock crítico. Para avisar un despacho, usa un movimiento registrado de tipo salida cuyo SKU coincide con la solicitud elegida. La demo trae solicitudes de `MP-GTR-001` y `MP-STR-012`.
+5. Ingresa en React con tu administrador y abre **Servicios de Sucursal**. Consulta reposiciones y stock crítico. Para avisar un despacho, usa un movimiento registrado de tipo salida cuyo SKU coincide con la solicitud elegida. La demo trae solicitudes de `MP-GTR-001` y `MP-STR-012`.
 6. Para evidenciar el sentido contrario, crea en Bodega una cuenta Sucursal API, obtén su JWT en v1, consulta catálogo y stock, registra una solicitud y verifica que aparezca en las solicitudes recibidas en React.
 
-La demostración local verificó HTTP real entre los puertos 8000 y 8001. Los acuerdos y la demostración conjunta con el proyecto del compañero se completan al contar con su sistema.
+La demostración local verificó HTTP real entre los puertos 8000 y 8001. Para la prueba con el proyecto MusicPro, sigue la [guía de integración entre bodegas](CONEXION_MUSICPRO_E4.md).
